@@ -1,0 +1,94 @@
+{
+ "services": [
+  [
+   "صيانة الأجهزة",
+   "Device repair",
+   [
+    [
+     "ويندوز وتعريفات وبرامج",
+     "Windows, drivers and apps",
+     "200–300"
+    ],
+    [
+     "تنزيل برامج",
+     "Software installation",
+     "100–150"
+    ],
+    [
+     "تغيير كولر (كمبيوتر)",
+     "Cooler replacement (PC)",
+     "100–150"
+    ],
+    [
+     "تغيير كولر (لابتوب)",
+     "Cooler replacement (laptop)",
+     "200–350"
+    ],
+    [
+     "تنظيف ومعجون (كمبيوتر)",
+     "Cleaning and thermal paste (PC)",
+     "150–250"
+    ],
+    [
+     "تنظيف ومعجون (لابتوب)",
+     "Cleaning and thermal paste (laptop)",
+     "250–400"
+    ],
+    [
+     "برمجة البايوس",
+     "BIOS flashing",
+     "300–600"
+    ]
+   ]
+  ],
+  [
+   "الشبكات والكاميرات",
+   "Networks and CCTV",
+   [
+    [
+     "ظبط نت لمحل صغير",
+     "Small shop internet setup",
+     "200–400"
+    ],
+    [
+     "ظبط شبكة مكتب",
+     "Office network setup",
+     "500–1500"
+    ],
+    [
+     "تركيب كاميرا (للواحدة)",
+     "Camera installation (each)",
+     "200–350"
+    ],
+    [
+     "DVR ومشاهدة من الموبايل",
+     "DVR and mobile viewing",
+     "200–400"
+    ]
+   ]
+  ],
+  [
+   "السيرفرات والأنظمة",
+   "Servers and systems",
+   [
+    [
+     "Windows Server وProxmox",
+     "Windows Server and Proxmox",
+     null
+    ],
+    [
+     "Firewall (pfSense)",
+     "Firewall (pfSense)",
+     null
+    ],
+    [
+     "سنترالات VoIP / PBX",
+     "VoIP / PBX phone systems",
+     null
+    ]
+   ]
+  ]
+ ],
+ "photos": [],
+ "reviews": []
+}
