@@ -5,40 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تعديل الموقع</title>
 <style>
-body{font-family:Tahoma,sans-serif;max-width:600px;margin:auto;padding:16px;background:#15171b;color:#f1efe9}
-input,button,textarea{font:inherit;width:100%;box-sizing:border-box;margin:4px 0;padding:10px;border-radius:8px;border:1px solid #555;background:#1f2228;color:inherit}
-button{background:#d4ac4f;color:#15171b;cursor:pointer}
-.item{border:1px solid #444;border-radius:10px;padding:8px;margin:8px 0}
-img{max-width:120px}
-h2{color:#d4ac4f}
+body{font-family:Tahoma,sans-serif;max-width:640px;margin:auto;padding:16px 16px 90px;background:#15171b;color:#f1efe9}
+input,textarea,button{font:inherit;box-sizing:border-box;width:100%;margin:4px 0;padding:9px;border-radius:8px;border:1px solid #555;background:#1f2228;color:inherit}
+input[type=color]{height:44px}
+button{cursor:pointer}
+details{border:1px solid #444;border-radius:10px;padding:8px;margin:8px 0}
+summary{color:#d4ac4f;cursor:pointer}
+img{max-width:110px;display:block}
+#save{position:fixed;bottom:10px;left:16px;right:16px;width:auto;background:#d4ac4f;color:#15171b}
 </style>
 </head>
 <body>
 <h1>تعديل الموقع</h1>
-<p id="status">بحمّل البيانات…</p>
-<input type="file" id="file" accept=".json" aria-label="فتح data.json" hidden>
-<div id="app" hidden>
-<h2>الأسعار</h2><div id="prices"></div>
-<h2>صور الشغل</h2><input type="file" id="pic" accept="image/*" multiple><div id="photos"></div>
-<h2>آراء العملاء</h2>
-<input id="rn" placeholder="اسم العميل"><textarea id="rt" placeholder="رأيه"></textarea><button id="add">إضافة الرأي</button><div id="reviews"></div>
-<button id="save">تنزيل data.json بعد التعديل</button>
-</div>
+<p id="status">بحمّل…</p>
+<input type="file" id="file" accept=".json" hidden>
+<div id="form"></div>
+<button id="save" hidden>تنزيل data.json</button>
+<script src="defaults.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const N={phone:'رقم الواتساب (بكود 20)',gold:'اللون الأساسي',background:'لون الخلفية',logo:'اللوجو',art:'الصورة الرئيسية',texts:'نصوص الموقع',services:'الخدمات والأسعار',plans:'الباقات',faq:'الأسئلة الشائعة',photos:'صور الشغل',reviews:'آراء العملاء',items:'الخدمات',ar:'عربي',en:'English',price:'السعر',name:'الاسم',details:'التفاصيل',question:'السؤال',answer:'الإجابة',src:'الصورة',caption:'وصف الصورة',text:'الرأي',headline:'العنوان الفرعي',intro:'المقدمة',plansTitle:'عنوان الباقات',problemTitle:'عنوان المشكلة',faqTitle:'عنوان الأسئلة',areasTitle:'عنوان المناطق',areas:'المناطق',worksTitle:'عنوان الشغل',reviewsTitle:'عنوان الآراء',note:'ملاحظة الأسعار'};
+const L=()=>({ar:'',en:''});
+const T={services:()=>({ar:'قسم جديد',en:'New section',items:[]}),items:()=>({ar:'',en:'New service '+Date.now(),price:''}),plans:()=>({name:L(),details:L(),price:L()}),faq:()=>({question:L(),answer:L()}),photos:()=>({src:'',caption:''}),reviews:()=>({name:'',text:''})};
 let d;
-function el(tag,props,parent){const e=Object.assign(document.createElement(tag),props);parent.append(e);return e}
-function draw(){
-$('app').hidden=false;$('status').textContent='عدّل، وبعدين نزّل الملف وارفعه على GitHub.';
-for(const k of ['prices','photos','reviews'])$(k).replaceChildren();
-d.services.flatMap(c=>c[2]).forEach(s=>{const b=el('div',{className:'item',textContent:s[0]},$('prices'));el('input',{value:s[2]||'',placeholder:'بعد المعاينة',oninput:e=>s[2]=e.target.value||null},b)});
-d.photos.forEach((p,n)=>{const b=el('div',{className:'item'},$('photos'));el('img',{src:p.src,alt:''},b);el('input',{value:p.caption,placeholder:'وصف الصورة',oninput:e=>p.caption=e.target.value},b);el('button',{textContent:'حذف',onclick:()=>{d.photos.splice(n,1);draw()}},b)});
-d.reviews.forEach((r,n)=>{const b=el('div',{className:'item',textContent:r.name+': '+r.text},$('reviews'));el('button',{textContent:'حذف',onclick:()=>{d.reviews.splice(n,1);draw()}},b)});
+function el(tag,p,parent){const e=Object.assign(document.createElement(tag),p);parent.append(e);return e}
+function shrink(file,max){return createImageBitmap(file).then(im=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.8)})}
+const open_=new Set();
+function field(obj,key,box,path){
+const v=obj[key],label=N[key]||(Array.isArray(obj)?(v.name?.ar||v.ar||v.question?.ar||v.name||'عنصر '+(+key+1)):key);
+if(typeof v==='object'){
+const s=el('details',{open:open_.has(path)},box);s.ontoggle=()=>s.open?open_.add(path):open_.delete(path);
+el('summary',{textContent:label},s);
+Object.keys(v).forEach(k=>field(v,k,s,path+'.'+k));
+if(Array.isArray(v))el('button',{textContent:'+ إضافة',onclick:()=>{v.push(T[key]());open_.add(path);draw()}},s);
+if(Array.isArray(obj))el('button',{textContent:'حذف',onclick:()=>{if(s.dataset.sure){obj.splice(+key,1);draw()}else{s.dataset.sure=1;event.target.textContent='دوس تاني للتأكيد'}}},s);
+return}
+el('label',{textContent:label},box);
+if(['src','logo','art'].includes(key)){
+if(v)el('img',{src:v,alt:''},box);
+el('input',{type:'file',accept:'image/*',onchange:async e=>{if(e.target.files[0]){obj[key]=await shrink(e.target.files[0],900);draw()}}},box);return}
+const long=String(v).length>40;
+const inp=el(long?'textarea':'input',{oninput:e=>obj[key]=e.target.value},box);
+if(!long&&(key==='gold'||key==='background'))inp.type='color';
+inp.value=v;
 }
-fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{d=j;draw()}).catch(()=>{$('status').textContent='افتح ملف data.json من جهازك:';$('file').hidden=false});
-$('file').onchange=async e=>{try{d=JSON.parse(await e.target.files[0].text());draw()}catch(x){$('status').textContent='الملف مش صحيح'}};
-$('pic').onchange=async e=>{for(const f of e.target.files){const im=await createImageBitmap(f),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);d.photos.push({src:c.toDataURL('image/jpeg',.75),caption:''})}e.target.value='';draw()};
-$('add').onclick=()=>{const name=$('rn').value.trim(),text=$('rt').value.trim();if(name&&text){d.reviews.push({name,text});$('rn').value=$('rt').value='';draw()}};
+function draw(){const y=scrollY;$('form').replaceChildren();Object.keys(DEF).forEach(k=>field(d,k,$('form'),k));$('save').hidden=false;$('status').textContent='عدّل، وبعدين نزّل data.json وارفعه على GitHub.';scrollTo(0,y)}
+function load(j){d=merge(j);draw()}
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(load).catch(()=>{$('status').textContent='افتح ملف data.json من جهازك:';$('file').hidden=false});
+$('file').onchange=async e=>{try{load(JSON.parse(await e.target.files[0].text()))}catch(x){$('status').textContent='الملف مش صحيح'}};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='data.json';a.click()};
 </script>
 </body>

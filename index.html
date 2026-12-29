@@ -31,49 +31,82 @@ label.row input{width:20px;height:20px;accent-color:var(--gold)}
 label.row:has(input:checked){border-color:var(--gold)}
 #send{position:sticky;bottom:12px;display:block;text-align:center;background:var(--gold);color:#15171b;font-weight:700;text-decoration:none;border-radius:10px;padding:14px;margin-top:20px}
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure img{width:100%;border-radius:10px}figcaption,blockquote{color:var(--muted)}blockquote{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:8px}blockquote b{display:block;color:var(--gold)}
+html{scroll-behavior:smooth}
+body{background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:80px 80px}
+main{max-width:1060px}
+nav{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none}
+nav .brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto}
+nav .brand img{width:38px}
+nav button{margin:0;padding:4px 12px}
+header,header h1{letter-spacing:0}
+header{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;text-align:start;border:0;background:none;padding:32px 0}
+header h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.15;text-align:start}
+[dir=rtl] header h1{text-align:right}
+header h3{font-size:1.3rem}
+header p{text-align:start}
+header img.art{width:100%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent);mask-image:radial-gradient(closest-side,#000 80%,transparent)}
+.btn{display:inline-block;background:var(--gold);color:#15171b;font-weight:700;padding:11px 18px;border-radius:8px;text-decoration:none;margin-top:16px;border:1px solid var(--gold)}
+.ghost{background:none;color:var(--ink)}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+#list section{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:16px}
+#list h2{margin:0 0 10px}
+@media(max-width:700px){header{grid-template-columns:1fr}nav a:not(.brand){display:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:8px}
+.card p{text-align:start;margin:6px 0}
+.card b{color:var(--gold)}
+input:not([type=checkbox]),textarea{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+summary{cursor:pointer}
+.float{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#25d366;color:#062316;font-weight:700;text-decoration:none;border-radius:30px;padding:10px 16px}
 </style>
 </head>
 <body>
 <main>
-<header><img alt="Athan Infra" src="logo.png"><h1>ATHAN INFRA</h1><p id="tag"></p><button id="lang"></button></header>
-<ol id="steps"></ol>
-<div id="list"></div>
-<div id="photos"></div>
-<div id="reviews"></div>
+<nav><a class="brand" href="#"><img id="logo" alt=""><b id="brand" dir="ltr"></b></a><button id="lang"></button></nav>
+<header><div><h1 id="title"></h1><h3 id="headline"></h3><p id="intro"></p><a class="btn" href="#app" id="go"></a> <a class="btn ghost wa" target="_blank" rel="noopener" id="wa"></a></div><img class="art" id="art" alt=""></header>
+<div id="app"></div>
 <a id="send" target="_blank" rel="noopener"></a>
-<p id="note"></p>
 </main>
+<a class="float wa" target="_blank" rel="noopener">WhatsApp</a>
+<script src="defaults.js"></script>
 <script>
-let D=[["صيانة الأجهزة", "Device repair", [["ويندوز وتعريفات وبرامج", "Windows, drivers and apps", "200–300"], ["تنزيل برامج", "Software installation", "100–150"], ["تغيير كولر (كمبيوتر)", "Cooler replacement (PC)", "100–150"], ["تغيير كولر (لابتوب)", "Cooler replacement (laptop)", "200–350"], ["تنظيف ومعجون (كمبيوتر)", "Cleaning and thermal paste (PC)", "150–250"], ["تنظيف ومعجون (لابتوب)", "Cleaning and thermal paste (laptop)", "250–400"], ["برمجة البايوس", "BIOS flashing", "300–600"]]], ["الشبكات والكاميرات", "Networks and CCTV", [["ظبط نت لمحل صغير", "Small shop internet setup", "200–400"], ["ظبط شبكة مكتب", "Office network setup", "500–1500"], ["تركيب كاميرا (للواحدة)", "Camera installation (each)", "200–350"], ["DVR ومشاهدة من الموبايل", "DVR and mobile viewing", "200–400"]]], ["السيرفرات والأنظمة", "Servers and systems", [["Windows Server وProxmox", "Windows Server and Proxmox", null], ["Firewall (pfSense)", "Firewall (pfSense)", null], ["سنترالات VoIP / PBX", "VoIP / PBX phone systems", null]]]],P=[],R=[];
-const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let i=0;
-try{i=localStorage.getItem('lang')==='1'?1:0}catch(e){}
-const picked=new Set();
+let d=merge({}),i=0;
+const picked=new Set(),$=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tr=o=>esc(o?.[i?'en':'ar']);
+const wa=msg=>'https://wa.me/'+d.phone.replace(/\D/g,'')+(msg?'?text='+encodeURIComponent(msg):'');
 function link(){
-const en=i===1,names=D.flatMap(c=>c[2]).filter(s=>picked.has(s[1])).map(s=>'- '+s[i]);
-const msg=(en?'Hello, I need:':'السلام عليكم، محتاج:')+'\n'+names.join('\n');
-const a=document.getElementById('send');
-a.href='https://wa.me/201278749414'+(names.length?'?text='+encodeURIComponent(msg):'');
-a.textContent=(en?'Send on WhatsApp':'ابعت على واتساب')+(names.length?' ('+names.length+')':'');
+const names=d.services.flatMap(c=>c.items).filter(s=>picked.has(s.en)).map(s=>'- '+(i?s.en:s.ar));
+$('send').href=wa(names.length?(i?'Hello, I need:':'السلام عليكم، محتاج:')+'\n'+names.join('\n'):'');
+$('send').textContent=(i?'Send on WhatsApp':'ابعت على واتساب')+(names.length?' ('+names.length+')':'');
 }
 function draw(){
-const en=i===1,h=document.documentElement;
-h.lang=en?'en':'ar';h.dir=en?'ltr':'rtl';
-document.getElementById('lang').textContent=en?'عربي':'English';
-document.getElementById('list').innerHTML=D.map(c=>'<h2>'+c[i]+'</h2>'+c[2].map(s=>{
-const price=s[2]?'<bdi dir="ltr">'+esc(s[2])+'</bdi> '+(en?'EGP':'ج'):(en?'After inspection':'بعد المعاينة');
-return '<label class="row"><input type="checkbox" value="'+esc(s[1])+'"'+(picked.has(s[1])?' checked':'')+'><span>'+esc(s[i])+'</span><b>'+price+'</b></label>'}).join('')).join('');
-document.getElementById('tag').textContent=en?'Networks, CCTV, servers and device repair in El Seyouf, Alexandria':'شبكات وكاميرات وسيرفرات وصيانة أجهزة في السيوف، الإسكندرية';
-document.getElementById('steps').innerHTML=(en?['Pick your services','Send on WhatsApp','We set a visit']:['اختار الخدمات','ابعت على واتساب','نحدد الميعاد']).map(t=>'<li>'+t+'</li>').join('');
+const r=document.documentElement,t=d.texts,k=i?'en':'ar';
+r.lang=k;r.dir=i?'ltr':'rtl';
+r.style.setProperty('--gold',d.gold);r.style.setProperty('--bg',d.background);
+$('logo').src=d.logo;$('art').src=d.art;
+$('brand').textContent=$('title').textContent=t.name[k];
+$('headline').textContent=t.headline[k];$('intro').textContent=t.intro[k];
+$('lang').textContent=i?'عربي':'English';
+$('go').textContent=i?'Services and prices':'شوف الخدمات والأسعار';
+$('wa').textContent=i?'WhatsApp us':'كلمنا واتساب';
+document.querySelectorAll('.wa').forEach(a=>a.href=wa());
+let x='<div id="list">'+d.services.map(c=>'<section><h2>'+tr(c)+'</h2>'+c.items.map(s=>'<label class="row"><input type="checkbox" value="'+esc(s.en)+'"'+(picked.has(s.en)?' checked':'')+'><span>'+tr(s)+'</span><b>'+(s.price?'<bdi dir="ltr">'+esc(s.price)+'</bdi> '+(i?'EGP':'ج'):(i?'After inspection':'بعد المعاينة'))+'</b></label>').join('')+'</section>').join('')+'</div><p>'+tr(t.note)+'</p>';
+x+='<h2>'+tr(t.plansTitle)+'</h2><div class="cards">'+d.plans.map(p=>'<div class="card"><h3>'+tr(p.name)+'</h3><p>'+tr(p.details)+'</p><b>'+tr(p.price)+'</b></div>').join('')+'</div>';
+x+='<h2>'+tr(t.problemTitle)+'</h2><div class="card"><input id="area" placeholder="'+(i?'Your area':'منطقتك')+'"><textarea id="prob" rows="3" placeholder="'+(i?'Which device and what is wrong?':'الجهاز إيه والمشكلة إيه؟')+'"></textarea><button id="ask">'+(i?'Send on WhatsApp':'ابعت على واتساب')+'</button></div>';
+x+='<h2>'+tr(t.faqTitle)+'</h2>'+d.faq.map(f=>'<details class="card"><summary>'+tr(f.question)+'</summary><p>'+tr(f.answer)+'</p></details>').join('');
+x+='<h2>'+tr(t.areasTitle)+'</h2><p>'+tr(t.areas)+'</p>';
+if(d.photos.length)x+='<h2>'+tr(t.worksTitle)+'</h2><div class="gal">'+d.photos.map(p=>'<figure><img alt="" src="'+esc(p.src)+'"><figcaption>'+esc(p.caption)+'</figcaption></figure>').join('')+'</div>';
+if(d.reviews.length)x+='<h2>'+tr(t.reviewsTitle)+'</h2>'+d.reviews.map(v=>'<blockquote><b>'+esc(v.name)+'</b>'+esc(v.text)+'</blockquote>').join('');
+$('app').innerHTML=x;
+$('list').onchange=e=>{e.target.checked?picked.add(e.target.value):picked.delete(e.target.value);link()};
+$('ask').onclick=()=>window.open(wa((i?'Hello, my problem: ':'السلام عليكم، مشكلتي: ')+$('prob').value+'\n'+$('area').value),'_blank');
 link();
-document.getElementById('photos').innerHTML=P.length?'<h2>'+(en?'Our work':'من شغلنا')+'</h2><div class="gal">'+P.map(p=>'<figure><img alt="'+esc(p.caption)+'" src="'+esc(p.src)+'"><figcaption>'+esc(p.caption)+'</figcaption></figure>').join('')+'</div>':'';
-document.getElementById('reviews').innerHTML=R.length?'<h2>'+(en?'Customer reviews':'آراء العملاء')+'</h2>'+R.map(r=>'<blockquote><b>'+esc(r.name)+'</b>'+esc(r.text)+'</blockquote>').join(''):'';
-document.getElementById('note').textContent=en?'Labor prices are approximate. Parts, cables and travel are extra. Select services, then send them on WhatsApp.':'الأسعار تقريبية للمصنعية. القطع والأسلاك والمواصلات تتحسب لوحدها. اختار الخدمات وابعتها على واتساب.';
 }
-document.getElementById('lang').onclick=()=>{i=1-i;try{localStorage.setItem('lang',i)}catch(e){}draw()};
+$('lang').onclick=()=>{i=1-i;draw()};
 draw();
-fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d.services;P=d.photos;R=d.reviews;draw()}).catch(()=>{});
-document.getElementById('list').onchange=e=>{e.target.checked?picked.add(e.target.value):picked.delete(e.target.value);link()};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{d=merge(j);draw()}).catch(()=>{});
 </script>
 </body>
 </html>
