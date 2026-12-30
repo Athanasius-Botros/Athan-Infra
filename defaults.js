@@ -5,7 +5,10 @@ const DEF={
  "logo": "logo.png",
  "art": "art.jpg",
  "texts": {
-  "offer": {"ar": "عرض الافتتاح: فحص مجاني للشبكة والكاميرات لأول 10 محلات وعيادات", "en": "Launch offer: free network and camera check for the first 10 shops and clinics"},
+  "offer": {
+   "ar": "عرض الافتتاح: فحص مجاني للشبكة والكاميرات لأول 10 محلات وعيادات",
+   "en": "Launch offer: free network and camera check for the first 10 shops and clinics"
+  },
   "name": {
    "ar": "ATHAN INFRA",
    "en": "ATHAN INFRA"
@@ -49,98 +52,28 @@ const DEF={
   "note": {
    "ar": "الأسعار تقريبية للمصنعية. القطع والأسلاك والمواصلات تتحسب لوحدها.",
    "en": "Labor prices are approximate. Parts, cables and travel are extra."
+  },
+  "whyTitle": {
+   "ar": "ليه تختارنا",
+   "en": "Why choose us"
+  },
+  "stepsTitle": {
+   "ar": "خطوات الشغل",
+   "en": "How we work"
+  },
+  "pricesTitle": {
+   "ar": "الأسعار",
+   "en": "Prices"
+  },
+  "pricesHint": {
+   "ar": "اختار القسم عشان تشوف أسعاره",
+   "en": "Pick a section to see its prices"
+  },
+  "supportTitle": {
+   "ar": "الدعم الفني والشكاوى",
+   "en": "Support and complaints"
   }
  },
- "services": [
-  {
-   "ar": "صيانة الأجهزة",
-   "en": "Device repair",
-   "items": [
-    {
-     "ar": "ويندوز وتعريفات وبرامج",
-     "en": "Windows, drivers and apps",
-     "price": "200–300"
-    },
-    {
-     "ar": "تنزيل برامج",
-     "en": "Software installation",
-     "price": "100–150"
-    },
-    {
-     "ar": "تغيير كولر (كمبيوتر)",
-     "en": "Cooler replacement (PC)",
-     "price": "100–150"
-    },
-    {
-     "ar": "تغيير كولر (لابتوب)",
-     "en": "Cooler replacement (laptop)",
-     "price": "200–350"
-    },
-    {
-     "ar": "تنظيف ومعجون (كمبيوتر)",
-     "en": "Cleaning and thermal paste (PC)",
-     "price": "150–250"
-    },
-    {
-     "ar": "تنظيف ومعجون (لابتوب)",
-     "en": "Cleaning and thermal paste (laptop)",
-     "price": "250–400"
-    },
-    {
-     "ar": "برمجة البايوس",
-     "en": "BIOS flashing",
-     "price": "300–600"
-    }
-   ]
-  },
-  {
-   "ar": "الشبكات والكاميرات",
-   "en": "Networks and CCTV",
-   "items": [
-    {
-     "ar": "ظبط نت لمحل صغير",
-     "en": "Small shop internet setup",
-     "price": "200–400"
-    },
-    {
-     "ar": "ظبط شبكة مكتب",
-     "en": "Office network setup",
-     "price": "500–1500"
-    },
-    {
-     "ar": "تركيب كاميرا (للواحدة)",
-     "en": "Camera installation (each)",
-     "price": "200–350"
-    },
-    {
-     "ar": "DVR ومشاهدة من الموبايل",
-     "en": "DVR and mobile viewing",
-     "price": "200–400"
-    }
-   ]
-  },
-  {
-   "ar": "السيرفرات والأنظمة",
-   "en": "Servers and systems",
-   "items": [
-    {
-     "ar": "Windows Server وProxmox",
-     "en": "Windows Server and Proxmox",
-     "price": ""
-    },
-    {
-     "ar": "Firewall (pfSense)",
-     "en": "Firewall (pfSense)",
-     "price": ""
-    },
-    {
-     "ar": "سنترالات VoIP / PBX",
-     "en": "VoIP / PBX phone systems",
-     "price": ""
-    }
-   ]
-  }
- ],
  "plans": [
   {
    "name": {
@@ -218,7 +151,165 @@ const DEF={
   }
  ],
  "photos": [],
- "reviews": []
+ "reviews": [],
+ "priceGroups": [
+  {
+   "ar": "الشبكات",
+   "en": "Networks",
+   "items": [
+    {
+     "ar": "ظبط نت لمحل صغير",
+     "en": "Small shop internet setup",
+     "price": "200–400"
+    },
+    {
+     "ar": "ظبط شبكة مكتب",
+     "en": "Office network setup",
+     "price": "500–1500"
+    },
+    {
+     "ar": "Firewall (pfSense)",
+     "en": "Firewall (pfSense)",
+     "price": ""
+    },
+    {
+     "ar": "سنترالات VoIP / PBX",
+     "en": "VoIP / PBX phone systems",
+     "price": ""
+    },
+    {
+     "ar": "Windows Server وProxmox",
+     "en": "Windows Server and Proxmox",
+     "price": ""
+    }
+   ]
+  },
+  {
+   "ar": "التركيب",
+   "en": "Installation",
+   "items": [
+    {
+     "ar": "تركيب كاميرا (للواحدة)",
+     "en": "Camera installation (each)",
+     "price": "200–350"
+    },
+    {
+     "ar": "DVR ومشاهدة من الموبايل",
+     "en": "DVR and mobile viewing",
+     "price": "200–400"
+    },
+    {
+     "ar": "ويندوز وتعريفات وبرامج",
+     "en": "Windows, drivers and apps",
+     "price": "200–300"
+    },
+    {
+     "ar": "تنزيل برامج",
+     "en": "Software installation",
+     "price": "100–150"
+    }
+   ]
+  },
+  {
+   "ar": "الصيانة",
+   "en": "Maintenance",
+   "items": [
+    {
+     "ar": "تغيير كولر (كمبيوتر)",
+     "en": "Cooler replacement (PC)",
+     "price": "100–150"
+    },
+    {
+     "ar": "تغيير كولر (لابتوب)",
+     "en": "Cooler replacement (laptop)",
+     "price": "200–350"
+    },
+    {
+     "ar": "تنظيف ومعجون (كمبيوتر)",
+     "en": "Cleaning and thermal paste (PC)",
+     "price": "150–250"
+    },
+    {
+     "ar": "تنظيف ومعجون (لابتوب)",
+     "en": "Cleaning and thermal paste (laptop)",
+     "price": "250–400"
+    },
+    {
+     "ar": "برمجة البايوس",
+     "en": "BIOS flashing",
+     "price": "300–600"
+    }
+   ]
+  }
+ ],
+ "email": "Athanasiusbotros@gmail.com",
+ "why": [
+  {
+   "name": {
+    "ar": "بنجيلك لحد مكانك",
+    "en": "We come to you"
+   },
+   "details": {
+    "ar": "في مناطق الإسكندرية",
+    "en": "Across Alexandria"
+   }
+  },
+  {
+   "name": {
+    "ar": "سعر واضح",
+    "en": "Clear pricing"
+   },
+   "details": {
+    "ar": "بنتفق قبل ما نبدأ",
+    "en": "Agreed before we start"
+   }
+  },
+  {
+   "name": {
+    "ar": "متابعة بعد الشغل",
+    "en": "Follow-up"
+   },
+   "details": {
+    "ar": "دعم فني من الموقع",
+    "en": "Support right from the site"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "name": {
+    "ar": "1. ابعت طلبك",
+    "en": "1. Send a request"
+   },
+   "details": {
+    "ar": "اختار الخدمة",
+    "en": "Pick a service"
+   }
+  },
+  {
+   "name": {
+    "ar": "2. معاينة وسعر",
+    "en": "2. Visit and quote"
+   },
+   "details": {
+    "ar": "نحدد المشكلة",
+    "en": "We check the problem"
+   }
+  },
+  {
+   "name": {
+    "ar": "3. تنفيذ",
+    "en": "3. We do the work"
+   },
+   "details": {
+    "ar": "ونجرب معاك",
+    "en": "And test it with you"
+   }
+  }
+ ]
 };
 function merge(j){const d=Object.assign(structuredClone(DEF),j);d.texts=Object.assign({},DEF.texts,j.texts);
-d.services=d.services.map(c=>Array.isArray(c)?{ar:c[0],en:c[1],items:c[2].map(s=>({ar:s[0],en:s[1],price:s[2]||""}))}:c);return d}
+if(!j.priceGroups&&j.services){const all=d.priceGroups.flatMap(g=>g.items),extra=[];
+j.services.flatMap(c=>Array.isArray(c)?c[2].map(s=>({ar:s[0],en:s[1],price:s[2]||""})):c.items).forEach(s=>{const f=all.find(x=>x.en===s.en);f?Object.assign(f,s):extra.push(s)});
+if(extra.length)d.priceGroups.push({ar:"خدمات أخرى",en:"Other",items:extra})}
+delete d.services;return d}
