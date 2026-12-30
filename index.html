@@ -108,7 +108,7 @@ if(g)x+=g.items.map(s=>'<label class="row"><input type="checkbox" value="'+esc(s
 return x;
 }
 function support(){
-return h2('supportTitle')+'<form class="card" id="form"><input name="name" required placeholder="'+L('اسمك','Your name')+'"><input name="phone" required type="tel" placeholder="'+L('رقم موبايلك','Your phone')+'"><select name="type"><option>'+L('دعم فني','Technical support')+'</option><option>'+L('شكوى','Complaint')+'</option><option>'+L('استفسار','Question')+'</option></select><textarea name="message" required rows="4" placeholder="'+L('اكتب رسالتك','Your message')+'"></textarea><input name="_honey" hidden tabindex="-1" autocomplete="off"><button>'+L('إرسال','Send')+'</button><p id="res" role="status"></p></form>';
+return h2('supportTitle')+'<form class="card" id="form"><input name="name" required placeholder="'+L('اسمك','Your name')+'"><input name="phone" required type="tel" placeholder="'+L('رقم موبايلك','Your phone')+'"><select name="type"><option>'+L('دعم فني','Technical support')+'</option><option>'+L('شكوى','Complaint')+'</option><option>'+L('استفسار','Question')+'</option></select><textarea name="message" required rows="4" placeholder="'+L('اكتب رسالتك','Your message')+'"></textarea><input type="checkbox" name="botcheck" hidden tabindex="-1"><button>'+L('إرسال','Send')+'</button><p id="res" role="status"></p></form>';
 }
 function link(){
 if(!$('send'))return;
@@ -119,12 +119,14 @@ $('send').textContent=L('ابعت على واتساب','Send on WhatsApp')+(n.le
 async function submit(e){
 e.preventDefault();
 const f=e.target,btn=f.querySelector('button'),res=$('res');
+const data=Object.fromEntries(new FormData(f)),c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);
 btn.disabled=true;res.textContent=L('بيتبعت…','Sending…');
 try{
-const r=await fetch('https://formsubmit.co/ajax/'+d.email,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),_subject:'Athan Infra support'})});
-const j=await r.json();if(!r.ok||String(j.success)!=='true')throw 0;
+const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...data,access_key:d.formKey,subject:'Athan Infra support'})});
+const j=await r.json();if(!r.ok||!j.success)throw 0;
 f.reset();res.textContent=L('رسالتك وصلت، هنكلمك قريب.','Message sent. We will contact you soon.');
-}catch(x){res.textContent=L('الرسالة ما اتبعتتش، جرّب تاني أو كلمنا واتساب.','Not sent. Please retry or use WhatsApp.')}
+}catch(x){res.innerHTML=L('الرسالة ما اتبعتتش. ','Not sent. ')+'<a style="color:var(--gold)" href="mailto:'+esc(d.email)+'?subject=Support&body='+encodeURIComponent(data.name+' - '+data.phone+'\n'+data.message)+'">'+L('ابعتها من الإيميل','Send by email')+'</a>'}
+clearTimeout(timer);
 btn.disabled=false;
 }
 function draw(){
