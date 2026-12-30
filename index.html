@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -63,10 +63,13 @@ summary{cursor:pointer}
 @keyframes enter{from{opacity:0;transform:scale(.4) rotate(-20deg)}to{opacity:1;transform:none}}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 2px #d4ac4f55)}50%{filter:drop-shadow(0 0 18px #d4ac4f);transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.hero-logo{animation:none}}
+.offer{display:block;background:var(--gold);color:#15171b;font-weight:700;text-align:center;text-decoration:none;border-radius:8px;padding:10px;margin-bottom:14px}
+.offer[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
+<a id="offer" class="offer" target="_blank" rel="noopener"></a>
 <nav><a class="brand" href="#"><img id="logo" alt=""><b id="brand" dir="ltr"></b></a><button id="lang"></button></nav>
 <header><div><img class="hero-logo" id="logo2" alt=""><h1 id="title"></h1><h3 id="headline"></h3><p id="intro"></p><a class="btn" href="#app" id="go"></a> <a class="btn ghost wa" target="_blank" rel="noopener" id="wa"></a></div><img class="art" id="art" alt=""></header>
 <div id="app"></div>
@@ -75,7 +78,7 @@ summary{cursor:pointer}
 <a class="float wa" target="_blank" rel="noopener">WhatsApp</a>
 <script src="defaults.js"></script>
 <script>
-let d=merge({}),i=0;
+let d=merge({}),i=1;
 const picked=new Set(),$=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tr=o=>esc(o?.[i?'en':'ar']);
@@ -89,6 +92,7 @@ function draw(){
 const r=document.documentElement,t=d.texts,k=i?'en':'ar';
 r.lang=k;r.dir=i?'ltr':'rtl';
 r.style.setProperty('--gold',d.gold);r.style.setProperty('--bg',d.background);
+const off=t.offer[k].trim();$('offer').hidden=!off;$('offer').textContent=off;$('offer').href=wa((i?'Hello, I want the offer: ':'السلام عليكم، محتاج العرض: ')+off);
 $('logo').src=$('logo2').src=d.logo;$('art').src=d.art;
 $('brand').textContent=$('title').textContent=t.name[k];
 $('headline').textContent=t.headline[k];$('intro').textContent=t.intro[k];

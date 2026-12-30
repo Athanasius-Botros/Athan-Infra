@@ -5,6 +5,7 @@ const DEF={
  "logo": "logo.png",
  "art": "art.jpg",
  "texts": {
+  "offer": {"ar": "عرض الافتتاح: فحص مجاني للشبكة والكاميرات لأول 10 محلات وعيادات", "en": "Launch offer: free network and camera check for the first 10 shops and clinics"},
   "name": {
    "ar": "ATHAN INFRA",
    "en": "ATHAN INFRA"
@@ -14,8 +15,8 @@ const DEF={
    "en": "Servers, networks, firewalls and hardware maintenance"
   },
   "intro": {
-   "ar": "شبكات وكاميرات وسيرفرات وصيانة أجهزة في السيوف، الإسكندرية",
-   "en": "Networks, CCTV, servers and device repair in El Seyouf, Alexandria"
+   "ar": "شبكات وكاميرات وسيرفرات وصيانة أجهزة في مناطق الإسكندرية",
+   "en": "Networks, CCTV, servers and device repair across Alexandria"
   },
   "plansTitle": {
    "ar": "باقات صيانة شهرية",
@@ -34,8 +35,8 @@ const DEF={
    "en": "Service areas"
   },
   "areas": {
-   "ar": "بنجيلك لحد مكانك: السيوف، سيدي بشر والمناطق القريبة في الإسكندرية.",
-   "en": "We come to you: El Seyouf, Sidi Bishr and nearby areas of Alexandria."
+   "ar": "بنجيلك لحد مكانك: مناطق الإسكندرية.",
+   "en": "We come to you: our Alexandria service areas."
   },
   "worksTitle": {
    "ar": "من شغلنا",
