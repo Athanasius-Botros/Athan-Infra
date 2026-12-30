@@ -59,12 +59,16 @@ header img.art{width:100%;-webkit-mask-image:radial-gradient(closest-side,#000 8
 input:not([type=checkbox]),textarea{width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
 summary{cursor:pointer}
 .float{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#25d366;color:#062316;font-weight:700;text-decoration:none;border-radius:30px;padding:10px 16px}
+.hero-logo{width:150px;display:block;margin-bottom:8px;animation:enter 1.4s ease-out both,glow 3s ease-in-out 1.4s infinite}
+@keyframes enter{from{opacity:0;transform:scale(.4) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 2px #d4ac4f55)}50%{filter:drop-shadow(0 0 18px #d4ac4f);transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hero-logo{animation:none}}
 </style>
 </head>
 <body>
 <main>
 <nav><a class="brand" href="#"><img id="logo" alt=""><b id="brand" dir="ltr"></b></a><button id="lang"></button></nav>
-<header><div><h1 id="title"></h1><h3 id="headline"></h3><p id="intro"></p><a class="btn" href="#app" id="go"></a> <a class="btn ghost wa" target="_blank" rel="noopener" id="wa"></a></div><img class="art" id="art" alt=""></header>
+<header><div><img class="hero-logo" id="logo2" alt=""><h1 id="title"></h1><h3 id="headline"></h3><p id="intro"></p><a class="btn" href="#app" id="go"></a> <a class="btn ghost wa" target="_blank" rel="noopener" id="wa"></a></div><img class="art" id="art" alt=""></header>
 <div id="app"></div>
 <a id="send" target="_blank" rel="noopener"></a>
 </main>
@@ -85,7 +89,7 @@ function draw(){
 const r=document.documentElement,t=d.texts,k=i?'en':'ar';
 r.lang=k;r.dir=i?'ltr':'rtl';
 r.style.setProperty('--gold',d.gold);r.style.setProperty('--bg',d.background);
-$('logo').src=d.logo;$('art').src=d.art;
+$('logo').src=$('logo2').src=d.logo;$('art').src=d.art;
 $('brand').textContent=$('title').textContent=t.name[k];
 $('headline').textContent=t.headline[k];$('intro').textContent=t.intro[k];
 $('lang').textContent=i?'عربي':'English';
