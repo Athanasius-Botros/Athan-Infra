@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,38 +18,47 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 8px 
 </style>
 </head>
 <body>
-<h1 dir="ltr">ATHAN INFRA</h1>
+<header style="display:flex;justify-content:space-between;align-items:center;direction:ltr"><h1>ATHAN INFRA</h1><button id="lang" style="width:auto;display:flex;align-items:center;gap:6px"></button></header>
 <p id="msg" role="status"></p>
 <div id="view"></div>
-<nav><button data-t="home">حسابي</button><button data-t="prices">الأسعار</button><button data-t="visit">اطلب زيارة</button></nav>
+<nav><button data-t="home"></button><button data-t="prices"></button><button data-t="visit"></button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="defaults.js"></script>
 <script>
-let tab='home',prices=merge({}).priceGroups;
+let ar=false,tab='home',prices=merge({}).priceGroups;
 const say=t=>$('msg').textContent=t;
-const LOGIN=`<form id="login"><input id="user" required placeholder="اسم المستخدم" autocomplete="username"><input id="pass" type="password" required placeholder="الباسورد" autocomplete="current-password"><button>دخول</button></form>`;
-const ST={new:'وصلنا',scheduled:'اتحدد ميعاد',done:'خلص'};
+const L=(e,a)=>ar?a:e,V=o=>esc(ar?o.ar:o.en);
+const FLAG={ar:'<svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path fill="#ce1126" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.3h24v5.4H0z"/><path d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="2" fill="#c09300"/></svg>',en:'<svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3" d="M0 0l24 16M24 0L0 16"/><path stroke="#c8102e" stroke-width="1.2" d="M0 0l24 16M24 0L0 16"/><path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3" d="M12 0v16M0 8h24"/></svg>'};
+function chrome(){
+const d=document.documentElement;d.lang=L('en','ar');d.dir=L('ltr','rtl');
+$('lang').innerHTML=ar?FLAG.en+'EN':FLAG.ar+'AR';
+const n=[L('My account','حسابي'),L('Prices','الأسعار'),L('Request visit','اطلب زيارة')];
+document.querySelectorAll('nav button').forEach((b,k)=>b.textContent=n[k]);
+}
+const LOGIN=()=>'<form id="login"><input id="user" required placeholder="'+L('Username','اسم المستخدم')+'" autocomplete="username"><input id="pass" type="password" required placeholder="'+L('Password','الباسورد')+'" autocomplete="current-password"><button>'+L('Sign in','دخول')+'</button></form>';
+const ST=()=>({new:L('Received','وصلنا'),scheduled:L('Scheduled','اتحدد ميعاد'),done:L('Done','خلص')});
 async function draw(){
-const v=$('view'),want=tab;say('');
-if(want==='prices'){v.innerHTML=prices.map(g=>'<h2>'+esc(g.ar)+'</h2>'+g.items.map(s=>'<div class="card">'+esc(s.ar)+' — <b>'+(s.price?esc(s.price)+' ج':'بعد المعاينة')+'</b></div>').join('')).join('');return}
-if(!db){v.innerHTML='<p>الحسابات لسه مش متفعّلة.</p>';return}
+const v=$('view'),want=tab;say('');chrome();
+if(want==='prices'){v.innerHTML=prices.map(g=>'<h2>'+V(g)+'</h2>'+g.items.map(s=>'<div class="card">'+V(s)+' — <b>'+(s.price?esc(s.price)+L(' EGP',' ج'):L('After inspection','بعد المعاينة'))+'</b></div>').join('')).join('');return}
+if(!db){v.innerHTML='<p>'+L('Accounts are not enabled yet.','الحسابات لسه مش متفعّلة.')+'</p>';return}
 try{
 const {data:{session}}=await db.auth.getSession();
 if(want!==tab)return;
-if(!session){v.innerHTML=LOGIN;$('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:email($('user').value),password:$('pass').value});error?say('الاسم أو الباسورد غلط، أو مفيش نت.'):draw()};return}
+if(!session){v.innerHTML=LOGIN();$('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:email($('user').value),password:$('pass').value});error?say(L('Wrong username or password, or no internet.','الاسم أو الباسورد غلط، أو مفيش نت.')):draw()};return}
 const id=session.user.id;
 if(want==='visit'){
-v.innerHTML='<form id="req"><textarea id="text" required maxlength="2000" rows="4" placeholder="المشكلة أو المطلوب"></textarea><label>اليوم المناسب<input id="day" type="date"></label><button>ابعت الطلب</button></form>';
-$('req').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('requests').insert({message:$('text').value,preferred_date:$('day').value||null});if(error)return say('الطلب ما اتبعتش، جرّب تاني.');e.target.reset();say('طلبك وصل.')};return}
+v.innerHTML='<form id="req"><textarea id="text" required maxlength="2000" rows="4" placeholder="'+L('What do you need?','المشكلة أو المطلوب')+'"></textarea><label>'+L('Preferred day','اليوم المناسب')+'<input id="day" type="date"></label><button>'+L('Send request','ابعت الطلب')+'</button></form>';
+$('req').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('requests').insert({message:$('text').value,preferred_date:$('day').value||null});if(error)return say(L('Not sent, please try again.','الطلب ما اتبعتش، جرّب تاني.'));e.target.reset();say(L('Your request was received.','طلبك وصل.'))};return}
 const q=t=>db.from(t).select('*').eq(t==='clients'?'id':'client_id',id);
 const [c,d,h,r]=(await Promise.all([q('clients'),q('devices'),q('visits').order('visit_date',{ascending:false}),q('requests').order('created_at',{ascending:false})])).map(rows);
 if(want!==tab)return;
 const me=c[0]||{};
-v.innerHTML='<div class="card"><b>'+esc(me.name)+'</b><br>آخر زيارة: '+esc(me.last_visit||'—')+'<br>الزيارة الجاية: '+esc(me.next_visit||'—')+'</div><h2>أجهزتك ('+d.length+')</h2>'+d.map(x=>'<div class="card"><b>'+esc(x.name)+'</b><br>'+esc(x.specs)+'<br>ميعاد الصيانة: '+esc(x.next_maintenance||'—')+'</div>').join('')+'<h2>سجل الزيارات</h2>'+h.map(x=>'<div class="card">'+esc(x.visit_date)+'<br>'+esc(x.summary)+'</div>').join('')+'<h2>طلباتك</h2>'+r.map(x=>'<div class="card">'+esc(x.message)+'<br><b>'+esc(ST[x.status]||x.status)+'</b></div>').join('')+'<button id="out">خروج</button>';
+v.innerHTML='<div class="card"><b>'+esc(me.name)+'</b><br>'+L('Last visit: ','آخر زيارة: ')+esc(me.last_visit||'—')+'<br>'+L('Next visit: ','الزيارة الجاية: ')+esc(me.next_visit||'—')+'</div><h2>'+L('Your devices','أجهزتك')+' ('+d.length+')</h2>'+d.map(x=>'<div class="card"><b>'+esc(x.name)+'</b><br>'+esc(x.specs)+'<br>'+L('Maintenance due: ','ميعاد الصيانة: ')+esc(x.next_maintenance||'—')+'</div>').join('')+'<h2>'+L('Visit history','سجل الزيارات')+'</h2>'+h.map(x=>'<div class="card">'+esc(x.visit_date)+'<br>'+esc(x.summary)+'</div>').join('')+'<h2>'+L('Your requests','طلباتك')+'</h2>'+r.map(x=>'<div class="card">'+esc(x.message)+'<br><b>'+esc(ST()[x.status]||x.status)+'</b></div>').join('')+'<button id="out">'+L('Sign out','خروج')+'</button>';
 $('out').onclick=async()=>{await db.auth.signOut();draw()};
-}catch(e){say('مقدرناش نحمّل البيانات، اتأكد من النت.')}
+}catch(e){say(L('Could not load your data. Check your internet.','مقدرناش نحمّل البيانات، اتأكد من النت.'))}
 }
+$('lang').onclick=()=>{ar=!ar;draw()};
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;draw()}};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{prices=merge(j).priceGroups;if(tab==='prices')draw()}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
