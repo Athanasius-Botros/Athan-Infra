@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استيكرات Athan Infra</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{font-family:Tahoma,sans-serif;margin:16px;background:#fff;color:#111}
+input,button{font:inherit;padding:8px;margin:4px}
+#out{display:flex;flex-wrap:wrap;gap:3mm}
+.s{width:35mm;border:1px solid #999;border-radius:2mm;padding:2mm;text-align:center;font-size:8pt;direction:ltr;break-inside:avoid}
+.s img{width:26mm;height:26mm;margin:1mm auto}
+@media print{.tools{display:none}}
+</style>
+</head>
+<body>
+<div class="tools">
+<label>من رقم <input id="from" type="number" value="1" min="1"></label>
+<label>العدد <input id="count" type="number" value="12" min="1" max="60"></label>
+<button id="go">اعمل الاستيكرات</button>
+<p>بعدها اطبع من المتصفح (Ctrl + P) على ورق استيكر.</p>
+</div>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+function make(){
+$('out').replaceChildren();
+const from=+$('from').value||1,count=Math.min(60,+$('count').value||12);
+for(let n=from;n<from+count;n++){
+const code='A'+String(n).padStart(3,'0'),url=new URL('index.html?device='+code+'#support',location.href).href;
+const box=document.createElement('div'),qr=document.createElement('div');box.className='s';
+box.append('ATHAN INFRA',qr,'Scan for support · '+code);$('out').append(box);
+new QRCode(qr,{text:url,width:300,height:300,correctLevel:QRCode.CorrectLevel.M});
+}
+}
+$('go').onclick=make;
+</script>
+</body>
+</html>
