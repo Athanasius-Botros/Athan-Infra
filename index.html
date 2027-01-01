@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#15171b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#15171b">
 <title>Athan Infra – الخدمات والأسعار</title>
 <meta name="claude:search" content="قائمة خدمات وأسعار Athan Infra بالعربي والإنجليزي: صيانة كمبيوتر ولابتوب، شبكات، كاميرات وسيرفرات، مع طلب الخدمة على واتساب. A bilingual IT service price list.">
 <style>
@@ -95,7 +98,7 @@ main{position:relative;z-index:1}
 <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main>
 <a id="offer" class="offer" target="_blank" rel="noopener"></a>
-<nav><a class="brand" href="#home"><img id="logo" alt=""><b dir="ltr" id="brand"></b></a><button id="lang"></button></nav>
+<nav><a class="brand" href="#home"><img id="logo" alt=""><b dir="ltr" id="brand"></b></a><button id="install" hidden></button><button id="lang"></button></nav>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 </main>
@@ -150,7 +153,8 @@ function draw(){
 const r=document.documentElement,t=d.texts,p=page();
 r.lang=L('ar','en');r.dir=L('rtl','ltr');
 r.style.setProperty('--gold',d.gold);r.style.setProperty('--mark','url("'+new URL(d.logo,location.href)+'")');r.style.setProperty('--bg',d.background);
-$('logo').src=d.logo;$('brand').textContent=t.name[r.lang];$('lang').textContent=L('English','عربي');
+$('logo').src=d.logo;$('brand').textContent=t.name[r.lang];$('install').textContent=L('ثبّت التطبيق','Install app');
+$('lang').textContent=L('English','عربي');
 const off=t.offer[r.lang].trim();$('offer').hidden=!off;$('offer').textContent=off;$('offer').href=wa(off);
 $('tabs').innerHTML=[['home','الرئيسية','Home'],['prices','الأسعار','Prices'],['support','الدعم الفني','Support']].map(a=>'<a href="#'+a[0]+'"'+(p===a[0]?' class="on"':'')+'>'+L(a[1],a[2])+'</a>').join('');
 document.querySelectorAll('.wa').forEach(a=>a.href=wa());
@@ -160,6 +164,10 @@ link();
 }
 $('app').onclick=e=>{const b=e.target.closest('.cat');if(b){cat=+b.dataset.n;draw()}};
 $('app').onchange=e=>{if(e.target.type==='checkbox'){e.target.checked?picked.add(e.target.value):picked.delete(e.target.value);link()}};
+let prompt_=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!prompt_)return;prompt_.prompt();await prompt_.userChoice;prompt_=null;$('install').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('lang').onclick=()=>{i=1-i;draw()};
 onhashchange=()=>{draw();scrollTo(0,0)};
 draw();
