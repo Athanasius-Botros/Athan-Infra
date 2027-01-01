@@ -76,9 +76,23 @@ summary{cursor:pointer}
 #pieces{display:block;width:100%;height:auto}
 main{overflow-x:clip}
 header>div:first-child{position:relative;z-index:1}
+main{position:relative;z-index:1}
+.float{z-index:3}
+.marks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.marks i{position:absolute;width:52px;height:52px;background:var(--mark) center/contain no-repeat;opacity:.13;animation:drift 7s ease-in-out infinite alternate}
+.marks i:nth-child(1){top:18%;left:4%}
+.marks i:nth-child(2){top:34%;right:5%;width:34px;height:34px;animation-delay:-2s}
+.marks i:nth-child(3){top:55%;left:9%;width:28px;height:28px;animation-delay:-4s}
+.marks i:nth-child(4){top:68%;right:10%;width:64px;height:64px;animation-delay:-1s}
+.marks i:nth-child(5){top:86%;left:22%;width:40px;height:40px;animation-delay:-3s}
+.marks i:nth-child(6){top:10%;right:24%;width:24px;height:24px;animation-delay:-5s}
+@keyframes drift{to{transform:translateY(-16px) rotate(8deg)}}
+#app h2::before{content:"";display:inline-block;width:1.3em;height:1.3em;margin-inline-end:8px;vertical-align:-.3em;background:var(--mark) center/contain no-repeat}
+@media(prefers-reduced-motion:reduce){.marks i{animation:none}}
 </style>
 </head>
 <body>
+<div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main>
 <a id="offer" class="offer" target="_blank" rel="noopener"></a>
 <nav><a class="brand" href="#home"><img id="logo" alt=""><b dir="ltr" id="brand"></b></a><button id="lang"></button></nav>
@@ -98,7 +112,7 @@ const h2=k=>'<h2>'+tr(d.texts[k])+'</h2>';
 const cards=a=>'<div class="cards">'+a.map(p=>'<div class="card"><h3>'+tr(p.name)+'</h3><p>'+tr(p.details)+'</p>'+(p.price?'<b>'+tr(p.price)+'</b>':'')+'</div>').join('')+'</div>';
 const page=()=>['prices','support'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
 function home(){
-let x='<header><div><img class="hero-logo" alt="" src="'+esc(d.logo)+'"><h1>'+tr(d.texts.name)+'</h1><h3>'+tr(d.texts.headline)+'</h3><p>'+tr(d.texts.intro)+'</p><a class="btn" href="#prices">'+L('شوف الأسعار','See prices')+'</a> <a class="btn ghost" href="#support">'+L('الدعم الفني','Support')+'</a></div><canvas id="pieces" width="640" height="362" aria-hidden="true"></canvas></header>';
+let x='<header><div><img class="hero-logo" alt="" src="'+esc(d.logo)+'"><h1>'+tr(d.texts.name)+'</h1><h3>'+tr(d.texts.headline)+'</h3><p>'+tr(d.texts.intro)+'</p><a class="btn" href="#prices">'+L('شوف الأسعار','See prices')+'</a> <a class="btn ghost" href="#support">'+L('الدعم الفني','Support')+'</a></div><img class="art" alt="" src="'+esc(d.art)+'"></header>';
 x+=h2('whyTitle')+cards(d.why)+h2('stepsTitle')+cards(d.steps)+h2('plansTitle')+cards(d.plans);
 if(d.photos.length)x+=h2('worksTitle')+'<div class="gal">'+d.photos.map(p=>'<figure><img alt="" src="'+esc(p.src)+'"><figcaption>'+esc(p.caption)+'</figcaption></figure>').join('')+'</div>';
 if(d.reviews.length)x+=h2('reviewsTitle')+d.reviews.map(v=>'<blockquote><b>'+esc(v.name)+'</b>'+esc(v.text)+'</blockquote>').join('');
@@ -132,60 +146,16 @@ f.reset();res.textContent=L('رسالتك وصلت، هنكلمك قريب.','Me
 clearTimeout(timer);
 btn.disabled=false;
 }
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
-let art=null,drawn=-1;
-function assemble(){
-const cv=$('pieces');if(!cv||!art)return;
-const dist=Math.max(520,cv.offsetTop-innerHeight*.15);
-const p=calm.matches?1:Math.min(1,.04+scrollY/dist);
-if(p===drawn&&cv.dataset.on)return;
-drawn=p;cv.dataset.on=1;
-const {src,time,max,out}=art,s=src.data,o=out.data,front=p*(max+90);
-for(let n=0;n<time.length;n++){
-const age=front-time[n],j=n*4,glow=age>0&&age<40&&s[j]>110?1-age/40:0;
-o[j]=s[j]+(255-s[j])*glow;o[j+1]=s[j+1]+(240-s[j+1])*glow;o[j+2]=s[j+2]+(190-s[j+2])*glow;
-o[j+3]=age<=0?0:Math.min(255,age*14);
-}
-cv.getContext('2d').putImageData(out,0,0);
-}
-function prepare(im){
-const w=640,ht=Math.round(w*im.height/im.width),c=document.createElement('canvas');c.width=w;c.height=ht;
-const g=c.getContext('2d');g.drawImage(im,0,0,w,ht);
-const src=g.getImageData(0,0,w,ht),s=src.data,N=w*ht,time=new Float32Array(N).fill(1e9);
-const line=n=>s[n*4]>105&&s[n*4]>s[n*4+2]+15;
-const buckets=[],push=(n,t)=>{time[n]=t;(buckets[t]??=[]).push(n)};
-push(Math.round(ht*.12)*w+w/2,0);
-let max=0;
-for(let t=0;t<buckets.length;t++)for(const n of buckets[t]||[]){
-if(time[n]!==t)continue;max=t;
-for(const m of [n%w?n-1:-1,n%w<w-1?n+1:-1,n-w,n+w]){
-if(m<0||m>=N)continue;
-const next=t+(line(m)?1:6);if(next<time[m])push(m,next);
-}
-}
-return {src,time,max,out:g.createImageData(w,ht)};
-}
-function build(){
-const cv=$('pieces');if(!cv)return;
-const im=new Image();
-im.onload=()=>{
-try{art=prepare(im);cv.width=art.src.width;cv.height=art.src.height;drawn=-1;assemble()}
-catch(e){im.style.width='100%';cv.replaceWith(im)}
-};
-im.src=d.art;
-}
-addEventListener('scroll',()=>requestAnimationFrame(assemble),{passive:true});
 function draw(){
 const r=document.documentElement,t=d.texts,p=page();
 r.lang=L('ar','en');r.dir=L('rtl','ltr');
-r.style.setProperty('--gold',d.gold);r.style.setProperty('--bg',d.background);
+r.style.setProperty('--gold',d.gold);r.style.setProperty('--mark','url("'+new URL(d.logo,location.href)+'")');r.style.setProperty('--bg',d.background);
 $('logo').src=d.logo;$('brand').textContent=t.name[r.lang];$('lang').textContent=L('English','عربي');
 const off=t.offer[r.lang].trim();$('offer').hidden=!off;$('offer').textContent=off;$('offer').href=wa(off);
 $('tabs').innerHTML=[['home','الرئيسية','Home'],['prices','الأسعار','Prices'],['support','الدعم الفني','Support']].map(a=>'<a href="#'+a[0]+'"'+(p===a[0]?' class="on"':'')+'>'+L(a[1],a[2])+'</a>').join('');
 document.querySelectorAll('.wa').forEach(a=>a.href=wa());
 $('app').innerHTML={home,prices,support}[p]();
 if($('form'))$('form').onsubmit=submit;
-build();
 link();
 }
 $('app').onclick=e=>{const b=e.target.closest('.cat');if(b){cat=+b.dataset.n;draw()}};
