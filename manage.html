@@ -24,10 +24,10 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 8px 
 <div id="panel" hidden>
 <h2>الطلبات</h2><div id="reqs"></div>
 <h2>عميل جديد / تعديل</h2>
-<form data-t="clients"><input name="id" required placeholder="User UID من Supabase"><input name="name" required placeholder="اسم العميل"><label>آخر زيارة<input name="last_visit" type="date"></label><label>الزيارة الجاية<input name="next_visit" type="date"></label><button>حفظ العميل</button></form>
+<form data-t="clients"><input name="id" required placeholder="User UID من Supabase"><input name="name" required placeholder="اسم العميل"><label>آخر زيارة<input name="last_visit" type="date"></label><label>الزيارة الجاية<input name="next_visit" type="date"></label><input name="plan" placeholder="الباقة"><input name="visits_left" type="number" min="0" placeholder="الزيارات الباقية"><label>تجديد الباقة<input name="renew_date" type="date"></label><button>💾 حفظ العميل</button></form>
 <h2>اختار العميل</h2><select id="client"></select>
-<form data-t="devices"><input name="name" required placeholder="اسم الجهاز"><textarea name="specs" placeholder="المواصفات (من غير باسوردات)"></textarea><label>ميعاد الصيانة<input name="next_maintenance" type="date"></label><button>إضافة جهاز</button></form>
-<form data-t="visits"><label>تاريخ الزيارة<input name="visit_date" type="date" required></label><textarea name="summary" required placeholder="اللي اتعمل"></textarea><button>إضافة زيارة</button></form>
+<form data-t="devices"><input name="name" required placeholder="اسم الجهاز"><textarea name="specs" placeholder="المواصفات (من غير باسوردات)"></textarea><label>ميعاد الصيانة<input name="next_maintenance" type="date"></label><input name="branch" placeholder="الفرع (اختياري)"><button>💻 إضافة جهاز</button></form><div id="devs"></div>
+<form data-t="visits"><label>تاريخ الزيارة<input name="visit_date" type="date" required></label><textarea name="summary" required placeholder="اللي اتعمل"></textarea><label>الضمان لحد<input name="warranty_until" type="date"></label><button>🧾 إضافة زيارة</button></form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -36,11 +36,16 @@ const say=t=>$('msg').textContent=t;
 async function load(){
 try{
 const clients=rows(await db.from('clients').select('*').order('name')),reqs=rows(await db.from('requests').select('*').order('created_at',{ascending:false}));
+const devs=rows(await db.from('devices').select('*').order('name')),visits=rows(await db.from('visits').select('*').not('rating','is',null));
 const old=$('client').value;
 $('client').innerHTML=clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
 if(old)$('client').value=old;
 const name=id=>clients.find(c=>c.id===id)?.name;
-$('reqs').innerHTML=reqs.map(r=>'<div class="card"><b>'+esc(name(r.client_id))+'</b><br>'+esc(r.message)+'<br>'+esc(r.preferred_date)+'<select data-id="'+r.id+'">'+[['new','وصل'],['scheduled','اتحدد ميعاد'],['done','خلص']].map(s=>'<option value="'+s[0]+'"'+(r.status===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>').join('');
+$('reqs').innerHTML=reqs.map(r=>'<div class="card"><b>'+esc(name(r.client_id))+'</b><br>'+esc(r.message)+'<br>'+esc(r.preferred_date)+'<label>ميعاد الزيارة<input type="datetime-local" data-at="'+r.id+'"></label>'+(r.visit_at?'📅 '+new Date(r.visit_at).toLocaleString('ar-EG'):'')+'<select data-id="'+r.id+'">'+[['new','وصل'],['scheduled','اتحدد ميعاد'],['done','خلص']].map(s=>'<option value="'+s[0]+'"'+(r.status===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>').join('');
+const H=[['green','🟢 سليم'],['yellow','🟡 متابعة'],['red','🔴 عاجل']];
+const show=()=>$('devs').innerHTML=devs.filter(x=>x.client_id===$('client').value).map(x=>'<div class="card">'+esc(x.name)+'<select data-h="'+x.id+'">'+H.map(s=>'<option value="'+s[0]+'"'+(x.health===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>').join('');
+$('client').onchange=show;show();
+$('reqs').insertAdjacentHTML('beforeend',visits.map(x=>'<div class="card">'+'⭐'.repeat(x.rating)+' '+esc(name(x.client_id))+'<br>'+esc(x.feedback)+'</div>').join(''));
 $('login').hidden=true;$('panel').hidden=false;
 }catch(e){say('حصل خطأ: '+e.message)}
 }
@@ -55,7 +60,15 @@ const {error}=t==='clients'?await db.from(t).upsert(row):await db.from(t).insert
 if(error)return say('ما اتحفظش: '+error.message);
 f.reset();say('اتحفظ.');load();
 });
-$('reqs').onchange=async e=>{const {error}=await db.from('requests').update({status:e.target.value}).eq('id',e.target.dataset.id);say(error?'ما اتحفظش':'اتحفظ.')};
+$('panel').addEventListener('change',async e=>{
+const t=e.target,x=t.dataset;let res;
+if(x.id)res=await db.from('requests').update({status:t.value}).eq('id',x.id);
+else if(x.at&&t.value)res=await db.from('requests').update({visit_at:new Date(t.value).toISOString(),status:'scheduled'}).eq('id',x.at);
+else if(x.h)res=await db.from('devices').update({health:t.value}).eq('id',x.h);
+else return;
+if(res.error)return say('ما اتحفظش: '+res.error.message);
+say('اتحفظ.');load();
+});
 }
 </script>
 </body>

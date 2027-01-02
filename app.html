@@ -15,51 +15,78 @@ button{background:#d4ac4f;color:#15171b;font-weight:700;cursor:pointer}
 .card{background:#1f2228;border:1px solid #3a3e47;border-radius:12px;padding:12px;margin:8px 0}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#15171b;border-top:1px solid #3a3e47}
 [hidden]{display:none!important}
+header{display:flex;align-items:center;gap:8px;direction:ltr}header img{width:44px}header h1{flex:1;font-size:1.4rem;margin:0}
+header button{width:auto;display:flex;align-items:center;gap:6px}
+nav button{font-size:.75rem;padding:6px 2px;line-height:1.5}
+nav button.on{background:#d4ac4f;color:#15171b}nav button{background:#1f2228;color:#f1efe9}
+@media print{body>*{display:none!important}body>#print{display:block!important;color:#000;white-space:pre-wrap}body{background:#fff}}
+#print{display:none}
 </style>
 </head>
 <body>
-<header style="display:flex;justify-content:space-between;align-items:center;direction:ltr"><h1>ATHAN INFRA</h1><button id="lang" style="width:auto;display:flex;align-items:center;gap:6px"></button></header>
+<header><img src="logo.png" alt=""><h1>ATHAN INFRA</h1><button id="lang"></button></header>
 <p id="msg" role="status"></p>
 <div id="view"></div>
-<nav><button data-t="home"></button><button data-t="prices"></button><button data-t="visit"></button></nav>
+<div id="print"></div>
+<nav></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="defaults.js"></script>
 <script>
-let ar=false,tab='home',prices=merge({}).priceGroups;
+let ar=false,tab='home',prices=merge({}).priceGroups,seq=0;
 const say=t=>$('msg').textContent=t;
 const L=(e,a)=>ar?a:e,V=o=>esc(ar?o.ar:o.en);
 const FLAG={ar:'<svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path fill="#ce1126" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.3h24v5.4H0z"/><path d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="2" fill="#c09300"/></svg>',en:'<svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3" d="M0 0l24 16M24 0L0 16"/><path stroke="#c8102e" stroke-width="1.2" d="M0 0l24 16M24 0L0 16"/><path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3" d="M12 0v16M0 8h24"/></svg>'};
+const NAV=[['home','🏠','Home','الرئيسية'],['devices','💻','Devices','أجهزتي'],['history','🧾','Visits','الزيارات'],['visit','🛠️','Request','اطلب'],['prices','🏷️','Prices','الأسعار'],['help','💡','Help','مساعدة']];
+const TIPS=[['Change your Wi-Fi password every few months.','غيّر باسورد الواي فاي كل كام شهر.'],['Keep a second copy of important files.','خلي نسخة تانية من ملفاتك المهمة.'],['Do not block the fans of your devices.','متسدش فتحات تهوية الأجهزة.'],['Do not open attachments you did not expect.','متفتحش مرفقات مش مستنيها.']];
+const FIX=[['No internet','النت فاصل','Turn the router off, wait 30 seconds, turn it on. Check the cables.','اقفل الراوتر، استنى 30 ثانية وشغله. راجع الكابلات.'],['Printer stopped','الطابعة وقفت','Check power, paper and cable, then restart the printer and computer.','راجع الكهربا والورق والكابل، وأعد تشغيل الطابعة والكمبيوتر.'],['Slow computer','الجهاز بطيء','Restart it and close programs you do not use.','أعد تشغيله واقفل البرامج اللي مش بتستخدمها.'],['Camera not showing','الكاميرا مش ظاهرة','Check the recorder power and the internet. Do not open devices.','راجع كهربا جهاز التسجيل والنت. متفتحش الأجهزة.']];
+const HEALTH={green:['🟢','Good','سليم'],yellow:['🟡','Needs attention','محتاج متابعة'],red:['🔴','Urgent','عاجل']};
+const ST={new:['📨','Received','وصلنا'],scheduled:['📅','Scheduled','اتحدد ميعاد'],done:['✅','Done','خلص']};
+const card=h=>'<div class="card">'+h+'</div>',title=(i,e,a)=>'<h2>'+i+' '+L(e,a)+'</h2>';
+const when=t=>new Date(t).toLocaleString(ar?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short'});
+const wa=m=>'https://wa.me/201278749414?text='+encodeURIComponent(m);
+const link=(i,e,a,m)=>'<a href="'+wa(m)+'" target="_blank" rel="noopener"><button>'+i+' '+L(e,a)+'</button></a>';
 function chrome(){
 const d=document.documentElement;d.lang=L('en','ar');d.dir=L('ltr','rtl');
 $('lang').innerHTML=ar?FLAG.en+'EN':FLAG.ar+'AR';
-const n=[L('My account','حسابي'),L('Prices','الأسعار'),L('Request visit','اطلب زيارة')];
-document.querySelectorAll('nav button').forEach((b,k)=>b.textContent=n[k]);
+document.querySelector('nav').innerHTML=NAV.map(n=>'<button data-t="'+n[0]+'"'+(tab===n[0]?' class="on"':'')+'>'+n[1]+'<br>'+L(n[2],n[3])+'</button>').join('');
 }
-const LOGIN=()=>'<form id="login"><input id="user" required placeholder="'+L('Username','اسم المستخدم')+'" autocomplete="username"><input id="pass" type="password" required placeholder="'+L('Password','الباسورد')+'" autocomplete="current-password"><button>'+L('Sign in','دخول')+'</button></form>';
-const ST=()=>({new:L('Received','وصلنا'),scheduled:L('Scheduled','اتحدد ميعاد'),done:L('Done','خلص')});
 async function draw(){
-const v=$('view'),want=tab;say('');chrome();
-if(want==='prices'){v.innerHTML=prices.map(g=>'<h2>'+V(g)+'</h2>'+g.items.map(s=>'<div class="card">'+V(s)+' — <b>'+(s.price?esc(s.price)+L(' EGP',' ج'):L('After inspection','بعد المعاينة'))+'</b></div>').join('')).join('');return}
-if(!db){v.innerHTML='<p>'+L('Accounts are not enabled yet.','الحسابات لسه مش متفعّلة.')+'</p>';return}
+const v=$('view'),me=++seq;say('');chrome();
+if(tab==='prices'){v.innerHTML=prices.map(g=>'<h2>🏷️ '+V(g)+'</h2>'+g.items.map(s=>card(V(s)+' — <b>'+(s.price?esc(s.price)+L(' EGP',' ج'):L('After inspection','بعد المعاينة'))+'</b>')).join('')).join('');return}
+if(tab==='help'){v.innerHTML=title('🔧','Fix it yourself','حلها بنفسك')+FIX.map(f=>'<details class="card"><summary>'+L(f[0],f[1])+'</summary><p>'+L(f[2],f[3])+'</p></details>').join('')+title('👁️','Eye tips','نصايح العين')+TIPS.map(t=>card(L(t[0],t[1]))).join('')+link('💬','Urgent? WhatsApp','مستعجل؟ واتساب',L('Hello, I need urgent help','السلام عليكم، محتاج مساعدة ضرورية'))+link('🤝','Refer a friend','رشّح صاحبك',L('I would like to refer a friend to Athan Infra','عايز أرشح صاحبي لـ Athan Infra'));return}
+if(!db){v.innerHTML=card(L('Accounts are not enabled yet.','الحسابات لسه مش متفعّلة.'));return}
 try{
 const {data:{session}}=await db.auth.getSession();
-if(want!==tab)return;
-if(!session){v.innerHTML=LOGIN();$('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:email($('user').value),password:$('pass').value});error?say(L('Wrong username or password, or no internet.','الاسم أو الباسورد غلط، أو مفيش نت.')):draw()};return}
-const id=session.user.id;
-if(want==='visit'){
-v.innerHTML='<form id="req"><textarea id="text" required maxlength="2000" rows="4" placeholder="'+L('What do you need?','المشكلة أو المطلوب')+'"></textarea><label>'+L('Preferred day','اليوم المناسب')+'<input id="day" type="date"></label><button>'+L('Send request','ابعت الطلب')+'</button></form>';
-$('req').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('requests').insert({message:$('text').value,preferred_date:$('day').value||null});if(error)return say(L('Not sent, please try again.','الطلب ما اتبعتش، جرّب تاني.'));e.target.reset();say(L('Your request was received.','طلبك وصل.'))};return}
-const q=t=>db.from(t).select('*').eq(t==='clients'?'id':'client_id',id);
+if(me!==seq)return;
+if(!session){v.innerHTML='<form id="login"><input id="user" required autocomplete="username" placeholder="'+L('Username','اسم المستخدم')+'"><input id="pass" type="password" required autocomplete="current-password" placeholder="'+L('Password','الباسورد')+'"><button>🔐 '+L('Sign in','دخول')+'</button></form>';
+$('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:email($('user').value),password:$('pass').value});error?say(L('Wrong username or password, or no internet.','الاسم أو الباسورد غلط، أو مفيش نت.')):draw()};return}
+const id=session.user.id,q=t=>db.from(t).select('*').eq(t==='clients'?'id':'client_id',id);
 const [c,d,h,r]=(await Promise.all([q('clients'),q('devices'),q('visits').order('visit_date',{ascending:false}),q('requests').order('created_at',{ascending:false})])).map(rows);
-if(want!==tab)return;
-const me=c[0]||{};
-v.innerHTML='<div class="card"><b>'+esc(me.name)+'</b><br>'+L('Last visit: ','آخر زيارة: ')+esc(me.last_visit||'—')+'<br>'+L('Next visit: ','الزيارة الجاية: ')+esc(me.next_visit||'—')+'</div><h2>'+L('Your devices','أجهزتك')+' ('+d.length+')</h2>'+d.map(x=>'<div class="card"><b>'+esc(x.name)+'</b><br>'+esc(x.specs)+'<br>'+L('Maintenance due: ','ميعاد الصيانة: ')+esc(x.next_maintenance||'—')+'</div>').join('')+'<h2>'+L('Visit history','سجل الزيارات')+'</h2>'+h.map(x=>'<div class="card">'+esc(x.visit_date)+'<br>'+esc(x.summary)+'</div>').join('')+'<h2>'+L('Your requests','طلباتك')+'</h2>'+r.map(x=>'<div class="card">'+esc(x.message)+'<br><b>'+esc(ST()[x.status]||x.status)+'</b></div>').join('')+'<button id="out">'+L('Sign out','خروج')+'</button>';
+if(me!==seq)return;
+const u=c[0]||{};
+if(tab==='home'){
+const soon=new Date(Date.now()+14*864e5).toISOString().slice(0,10),due=d.filter(x=>x.next_maintenance&&x.next_maintenance<=soon),next=r.filter(x=>x.status==='scheduled'&&x.visit_at);
+v.innerHTML=card('👤 <b>'+esc(u.name)+'</b><br>'+L('Last visit: ','آخر زيارة: ')+esc(u.last_visit||'—')+'<br>'+L('Next visit: ','الزيارة الجاية: ')+esc(u.next_visit||'—'))
++next.map(x=>card('📅 <b>'+L('Appointment: ','ميعادك: ')+when(x.visit_at)+'</b><br>'+esc(x.message))).join('')
++due.map(x=>card('⏰ '+L('Maintenance due: ','صيانة قربت: ')+'<b>'+esc(x.name)+'</b> ('+esc(x.next_maintenance)+')')).join('')
++title('📦','My plan','باقتي')+card(u.plan?'<b>'+esc(u.plan)+'</b><br>'+L('Visits left: ','الزيارات الباقية: ')+esc(u.visits_left??'—')+'<br>'+L('Renewal: ','التجديد: ')+esc(u.renew_date||'—'):L('No monthly plan yet.','لسه مفيش باقة شهرية.'))
++'<button id="out">🚪 '+L('Sign out','خروج')+'</button>';
 $('out').onclick=async()=>{await db.auth.signOut();draw()};
+}
+if(tab==='devices'){const b=[...new Set(d.map(x=>x.branch||''))];
+v.innerHTML=title('💻','Network health','صحة الأجهزة')+b.map(n=>(n?'<h2>🏢 '+esc(n)+'</h2>':'')+d.filter(x=>(x.branch||'')===n).map(x=>{const s=HEALTH[x.health]||HEALTH.green;return card(s[0]+' <b>'+esc(x.name)+'</b> — '+L(s[1],s[2])+'<br>'+esc(x.specs)+'<br>🗓️ '+L('Maintenance: ','الصيانة: ')+esc(x.next_maintenance||'—'))}).join('')).join('');}
+if(tab==='history'){
+v.innerHTML=title('🧾','Visit history','سجل الزيارات')+h.map(x=>card('<b>'+esc(x.visit_date)+'</b><br>'+esc(x.summary)+'<br>🛡️ '+L('Warranty until: ','الضمان لحد: ')+esc(x.warranty_until||'—')+'<button data-pdf="'+x.id+'">📄 '+L('Report (PDF)','تقرير PDF')+'</button>'+(x.rating?'⭐'.repeat(x.rating):'<select data-rate="'+x.id+'"><option value="">'+L('Rate this visit','قيّم الزيارة')+'</option>'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'⭐'.repeat(n)+'</option>').join('')+'</select><input id="f'+x.id+'" maxlength="500" placeholder="'+L('Comment (write before rating)','تعليقك (اكتبه قبل النجوم)')+'">'))).join('');
+v.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{const x=h.find(x=>x.id==b.dataset.pdf);$('print').textContent='ATHAN INFRA\n'+L('Visit report','تقرير زيارة')+'\n\n'+(u.name||'')+'\n'+x.visit_date+'\n\n'+x.summary+'\n\n'+L('Warranty until: ','الضمان لحد: ')+(x.warranty_until||'—');print()});
+v.querySelectorAll('[data-rate]').forEach(s=>s.onchange=async()=>{if(!s.value)return;const {error}=await db.rpc('rate_visit',{v:+s.dataset.rate,s:+s.value,f:$('f'+s.dataset.rate).value});error?say(L('Not saved.','ما اتحفظش.')):draw()});}
+if(tab==='visit'){
+v.innerHTML='<form id="req"><textarea id="text" required maxlength="2000" rows="4" placeholder="'+L('What do you need?','المشكلة أو المطلوب')+'"></textarea><label>'+L('Preferred day','اليوم المناسب')+'<input id="day" type="date"></label><button>📨 '+L('Send request','ابعت الطلب')+'</button></form>'+r.map(x=>{const s=ST[x.status]||ST.new;return card(esc(x.message)+'<br>'+s[0]+' <b>'+L(s[1],s[2])+'</b>'+(x.visit_at?'<br>📅 '+when(x.visit_at):''))}).join('');
+$('req').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('requests').insert({message:$('text').value,preferred_date:$('day').value||null});if(error)return say(L('Not sent, please try again.','الطلب ما اتبعتش، جرّب تاني.'));await draw();say(L('Your request was received.','طلبك وصل.'))};}
 }catch(e){say(L('Could not load your data. Check your internet.','مقدرناش نحمّل البيانات، اتأكد من النت.'))}
 }
 $('lang').onclick=()=>{ar=!ar;draw()};
-document.querySelector('nav').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;draw()}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{prices=merge(j).priceGroups;if(tab==='prices')draw()}).catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 draw();
